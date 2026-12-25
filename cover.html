@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KIRA Automate — غلاف المشروع</title>
+<style>
+  html,body{margin:0;padding:0;background:#08060e}
+  .cover{
+    width:1280px;height:720px;position:relative;overflow:hidden;color:#f3eee5;
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;
+    display:grid;grid-template-columns:1fr 700px;
+    background:
+      radial-gradient(700px 520px at 80% 8%,rgba(124,80,214,.20),transparent 62%),
+      radial-gradient(820px 560px at 6% 96%,rgba(176,107,255,.13),transparent 60%),
+      linear-gradient(158deg,#0d0918 0%,#08070d 52%,#0e0919 100%);
+  }
+  .text{padding:64px 44px 56px 20px;display:flex;flex-direction:column;justify-content:center;gap:16px;z-index:2}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:2px;color:#c9a6ff;
+    border:1px solid rgba(176,107,255,.35);border-radius:30px;padding:6px 14px;width:fit-content;background:rgba(176,107,255,.06)}
+  .kicker i{width:6px;height:6px;border-radius:50%;background:#b06bff;display:inline-block}
+  h1{font-size:58px;line-height:1.08;margin:6px 0 0;letter-spacing:-1px;
+    background:linear-gradient(115deg,#e8d7ff,#b06bff 58%,#7d3fc9);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:27px;margin:2px 0 0;font-weight:600;color:#f3eeff}
+  p.sub{font-size:16.5px;line-height:1.95;color:#a79bb8;max-width:500px;margin:4px 0 6px}
+  ul{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:9px}
+  li{font-size:14.5px;color:#dcd3ea;display:flex;align-items:center;gap:9px}
+  li b{color:#b06bff;font-weight:600}
+  li s{display:inline-block;width:5px;height:5px;border-radius:50%;background:rgba(176,107,255,.75);text-decoration:none}
+  .shot{padding:40px 30px 40px 0;display:flex;align-items:center;z-index:2}
+  .frame{width:100%;height:560px;border-radius:18px;overflow:hidden;position:relative;
+    border:1px solid rgba(176,107,255,.3);background:#0a0908;
+    box-shadow:0 50px 110px rgba(0,0,0,.72),0 0 60px rgba(124,80,214,.14)}
+  .bar{height:34px;display:flex;align-items:center;gap:6px;padding:0 14px;background:rgba(255,255,255,.045);
+    border-bottom:1px solid rgba(176,107,255,.16)}
+  .bar i{width:9px;height:9px;border-radius:50%;background:#3b3149;display:inline-block}
+  .bar span{margin-inline-start:12px;font-size:11px;color:#8f83a3;direction:ltr;letter-spacing:.4px}
+  .frame iframe{width:1180px;height:940px;border:0;position:absolute;top:34px;right:0;
+    transform:scale(.569);transform-origin:top right;background:#0a0908}
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="text">
+    <div class="kicker"><i></i>KIRA AUTOMATE</div>
+    <h1>KIRA Automate</h1>
+    <h2>مساعد المهام</h2>
+    <p class="sub">بناء عمليات تلقائية لإدارة الملفات وتنظيم المشاريع وتنفيذ المهام المتكررة، من داخل المتصفح.</p>
+    <ul>
+      <li><s></s><b>شرط ← إجراء</b>: سلسلة خطوات تُنفَّذ على كل ملف يحقق الشروط</li>
+      <li><s></s><b>سجل تنفيذ</b> لكل خطوة: ناجح، متخطى، فاشل</li>
+      <li><s></s><b>نتائج جاهزة</b> كملف ZIP مع الحفاظ على المجلدات</li>
+    </ul>
+  </div>
+  <div class="shot">
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><span>kiraorganization.github.io/automate</span></div>
+      <iframe id="app" src="index.html" title="KIRA Automate"></iframe>
+    </div>
+  </div>
+</div>
+<script>
+  const fr = document.getElementById('app');
+  fr.addEventListener('load', async () => {
+    try {
+      const w = fr.contentWindow;
+      const samples = {
+        'فاتورة-ديسمبر.txt': 'فاتورة ديسمبر\nرقم الفاتورة: 2026-44\nالمبلغ: 320 جنيه\nالتاريخ: 2026-12-20\n',
+        'مسودة-مقال.txt': 'مسودة مقال عن تنظيم الملفات\nالنقاط: المجلدات، التسمية، النسخ الاحتياطي\n',
+        'تقرير-المشروع.txt': 'تقرير المشروع\nتم إنجاز 3 من 5 مراحل.\n'
+      };
+      const files = [];
+      for (const [n, txt] of Object.entries(samples)) {
+        files.push(new File([txt], n, { type: 'text/plain', lastModified: Date.now() - 3 * 86400000 }));
+      }
+      await w.importFiles(files);
+      await w.runAutomation(w.KIRA.state.automations[0]);
+      w.document.querySelector('[data-view=dashboard]').click();
+      document.body.dataset.ready = '1';
+    } catch (e) {
+      document.body.dataset.error = String(e && e.message || e);
+    }
+  });
+</script>
+</body>
+</html>
